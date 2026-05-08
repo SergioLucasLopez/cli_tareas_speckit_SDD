@@ -1,50 +1,118 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+SYNC IMPACT REPORT
+Version change: (none) → 1.0.0
+Modified principles: n/a (initial ratification)
+Added sections:
+  - Core Principles (6 principles: Language & Runtime, Database, Project Structure,
+    Code Style, CLI Framework, Error Handling)
+  - Technology Stack
+  - Development Workflow
+  - Governance
+Removed sections: none (initial ratification)
+Templates reviewed:
+  ✅ .specify/templates/plan-template.md — Constitution Check section is dynamic; no update required
+  ✅ .specify/templates/spec-template.md — no constitution-specific sections; no update required
+  ✅ .specify/templates/tasks-template.md — task categories align with flat structure; no update required
+Deferred items: none
+-->
+
+# Task CLI Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Language & Runtime
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+TypeScript with Node.js (LTS) is the ONLY permitted language and runtime.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- All source files MUST be `.ts`; no plain JavaScript in `src/`.
+- Execution during development MUST use `tsx` (or equivalent direct-execution tool) —
+  no separate compile step required.
+- TypeScript strict mode MUST be enabled in `tsconfig.json`.
+- Raw `.ts` files MUST NOT be run via `node` directly.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Database
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+SQLite via `better-sqlite3` is the ONLY permitted persistence mechanism.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- The database file MUST reside at `~/.task-cli/tasks.db` and MUST be created
+  automatically on first run if absent.
+- All SQL MUST be encapsulated within the `db/` directory; ad-hoc queries scattered
+  across other modules are PROHIBITED.
+- The synchronous `better-sqlite3` API MUST be used; async wrappers are PROHIBITED.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Project Structure
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+The project MUST maintain a simple, flat structure organized by functionality.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Permitted top-level source directories: `commands/`, `db/`, `utils/`.
+- Clean Architecture, layered architectures, or additional abstraction directories are
+  PROHIBITED unless a violation is explicitly justified in the feature's plan.md
+  Complexity Tracking table.
+- Import direction MUST be one-way: `commands/` MAY import from `db/` and `utils/`;
+  `db/` and `utils/` MUST NOT import from `commands/`.
+
+### IV. Code Style
+
+Functional style over classes; pure functions wherever possible.
+
+- Classes are PROHIBITED unless required to wrap a third-party API.
+- Naming is NON-NEGOTIABLE:
+  - `camelCase` for all variables and functions.
+  - `PascalCase` for types and interfaces only.
+- Side effects MUST be isolated at command entry points; `db/` and `utils/` functions
+  MUST be pure or explicitly documented as impure with a rationale comment.
+
+### V. CLI Framework
+
+Commander.js is the ONLY permitted CLI argument-parsing framework.
+
+- All commands and sub-commands MUST be registered through Commander's API.
+- Argument and option validation MUST be declared within Commander definitions, not
+  scattered across business logic.
+- Direct `process.argv` parsing is PROHIBITED.
+
+### VI. Error Handling
+
+Errors MUST never expose implementation details to the user.
+
+- Stack traces MUST NOT appear in stdout or stderr in any user-facing code path.
+- Every user-facing error message MUST be clear, concise, and actionable.
+- Exit codes MUST follow Unix convention: `0` for success, `1` for any error.
+- Unhandled promise rejections and uncaught exceptions MUST be caught at the top-level
+  entry point and converted to a user-friendly message before exit.
+
+## Technology Stack
+
+| Concern | Choice |
+|---|---|
+| Language | TypeScript (strict) |
+| Runtime | Node.js LTS |
+| CLI framework | Commander.js |
+| Database | SQLite via `better-sqlite3` |
+| Direct execution | `tsx` |
+| User data directory | `~/.task-cli/` |
+
+## Development Workflow
+
+- Every feature MUST begin with `/speckit-specify` before any code is written.
+- `/speckit-plan` MUST be run before implementation; any deviation from the flat
+  three-directory structure MUST be recorded in the plan's Complexity Tracking table.
+- All new commands MUST be declared in `commands/` and registered through the
+  Commander.js entry point.
+- A feature is NOT complete until it passes manual CLI testing covering the golden path
+  and at least one error path.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other conventions within this project.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- Amendments require: a written rationale, a SemVer bump (MAJOR for principle
+  removal or redefinition; MINOR for additions or material expansions; PATCH for
+  clarifications and wording fixes), and an updated `Last Amended` date.
+- Every implementation plan MUST include a Constitution Check verifying compliance
+  with Principles I–VI before Phase 0 research begins.
+- Complexity violations MUST appear in the plan's Complexity Tracking table and be
+  approved before implementation starts.
+- Runtime development guidance lives in `CLAUDE.md` at the project root.
+
+**Version**: 1.0.0 | **Ratified**: 2026-05-05 | **Last Amended**: 2026-05-05

@@ -1,0 +1,24 @@
+{
+  "name": "task-cli",
+  "version": "1.0.0",
+  "description": "Personal task manager CLI",
+  "bin": {
+    "task": "dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "esbuild src/index.ts --bundle --platform=node --outfile=dist/index.js --banner:js=\"#!/usr/bin/env node\" --external:better-sqlite3",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.9.0",
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/node": "^20.14.0",
+    "esbuild": "^0.28.0",
+    "tsx": "^4.16.0",
+    "typescript": "^5.5.0"
+  }
+}
